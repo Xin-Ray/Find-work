@@ -1,0 +1,62 @@
+# Gmail Label & Filter Mappings
+# ==============================
+# Maps Gmail labels to JobOps processing rules.
+
+# Labels to watch for new emails
+watch_labels:
+  - label: "INBOX"
+    process: true
+  - label: "job-applications"
+    process: true
+  - label: "SPAM"
+    process: false
+  - label: "TRASH"
+    process: false
+
+# Auto-label rules (for Gmail filters)
+# These help pre-sort incoming emails for faster classification.
+suggested_filters:
+  - name: "Job Application Confirmations"
+    match:
+      subject_contains:
+        - "application received"
+        - "application confirmation"
+        - "thank you for applying"
+    action:
+      label: "job-applications/confirmations"
+
+  - name: "Interview Invitations"
+    match:
+      subject_contains:
+        - "interview"
+        - "phone screen"
+        - "technical assessment"
+        - "next steps"
+    action:
+      label: "job-applications/interviews"
+
+  - name: "Rejections"
+    match:
+      subject_contains:
+        - "unfortunately"
+        - "other candidates"
+        - "not moving forward"
+    action:
+      label: "job-applications/rejections"
+
+# Domains that are always job-related (not personal)
+job_related_domains:
+  - "greenhouse.io"
+  - "lever.co"
+  - "workday.com"
+  - "myworkdayjobs.com"
+  - "smartrecruiters.com"
+  - "icims.com"
+  - "jobvite.com"
+  - "ashbyhq.com"
+
+# Domains to always ignore (not job-related)
+ignore_domains:
+  - "noreply@github.com"
+  - "notifications@linkedin.com"
+  - "no-reply@accounts.google.com"

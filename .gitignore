@@ -1,0 +1,31 @@
+# JobOps Runtime Files
+workspace/skills/jobops/db/jobops.sqlite
+workspace/skills/jobops/logs/*.jsonl
+workspace/skills/jobops/logs/*.md
+workspace/skills/jobops/logs/screenshots/
+
+# Resume files (contain PII)
+workspace/skills/jobops/templates/resume_base.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.local
+credentials.json
+token.json

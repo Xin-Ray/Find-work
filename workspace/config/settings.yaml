@@ -1,0 +1,95 @@
+# JobOps Global Configuration
+# ============================
+
+# Job search parameters
+job_search:
+  keywords:
+    primary:
+      - "ML Engineer"
+      - "Machine Learning Engineer"
+      - "AI Engineer"
+      - "Agent Engineer"
+      - "LLM Engineer"
+    secondary:
+      - "Software Engineer - ML"
+      - "Software Engineer - AI"
+      - "Data Scientist"
+      - "Applied Scientist"
+    exclude:
+      - "Intern"
+      - "Director"
+      - "VP"
+      - "Principal"
+
+  locations:
+    - "Remote"
+    - "San Francisco, CA"
+    - "San Jose, CA"
+    - "New York, NY"
+    - "Seattle, WA"
+
+  visa_sponsorship: true
+
+  levels:
+    - "Mid"
+    - "Senior"
+
+  # Companies to prioritize
+  target_companies: []
+
+  # Companies to skip
+  exclude_companies: []
+
+  # Max new jobs to add per search session
+  max_per_session: 100
+
+# Gmail configuration
+gmail:
+  account: "your-jobsearch@gmail.com"
+  watch_labels:
+    - "INBOX"
+    - "job-applications"
+  # Polling interval in minutes (fallback if Pub/Sub is not active)
+  poll_interval: 15
+
+# Auto-send configuration (disabled by default for safety)
+auto_send:
+  enabled: false
+  # Only these domains can receive auto-sent emails
+  whitelist_domains: []
+  # Only these types of emails can be auto-sent
+  allowed_types:
+    - "scheduling_confirmation"
+
+# Application rate limits
+rate_limits:
+  max_applications_per_hour: 10
+  min_delay_between_applications_seconds: 30
+  max_applications_per_day: 50
+
+# Scheduling
+cron:
+  job_search: "0 9 * * *"          # Daily at 9 AM
+  daily_report: "0 20 * * *"       # Daily at 8 PM
+  weekly_report: "0 18 * * 0"      # Sunday at 6 PM
+  followup_check: "0 */6 * * *"    # Every 6 hours
+
+# Follow-up timing (in days)
+followup:
+  first_followup_days: 7
+  second_followup_days: 14
+  mark_cold_days: 21
+
+# Applicant profile (fill in your details)
+profile:
+  first_name: ""
+  last_name: ""
+  email: ""
+  phone: ""
+  linkedin_url: ""
+  github_url: ""
+  website_url: ""
+  location: ""
+  visa_status: ""
+  years_experience: 0
+  resume_path: "workspace/skills/jobops/templates/resume_base.pdf"
