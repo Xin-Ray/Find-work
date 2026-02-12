@@ -16,8 +16,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(SCRIPT_DIR, "..", "db", "jobops.sqlite")
 
 # Valid state transitions: {current_state: [allowed_next_states]}
+# Note: BOSS直聘 applications can go directly from NEW to APPLIED (via chat greeting)
 VALID_TRANSITIONS = {
-    "NEW": ["READY_TO_APPLY"],
+    "NEW": ["READY_TO_APPLY", "APPLIED"],  # APPLIED directly for chat-based platforms
     "READY_TO_APPLY": ["APPLIED"],
     "APPLIED": ["AWAITING_REPLY", "REJECTED"],
     "AWAITING_REPLY": [

@@ -7,20 +7,20 @@ An autonomous multi-agent system that automates the job application lifecycle: f
 The system is built as a **Workspace Skill** (`jobops`) designed for the OpenClaw/clawbot ecosystem. It uses multi-agent routing, browser control, cron scheduling, and Gmail Pub/Sub to create a fully automated recruiting operations pipeline.
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   JobOps Orchestrator                    │
-│              (State Machine + Task Router)               │
-├─────────┬───────────┬────────────┬──────────┬───────────┤
-│ JobFinder│ AutoApply │GmailWatcher│ FollowUp │ Reporter  │
-│ (Search) │ (Submit)  │ (Monitor)  │ (Draft)  │ (Summary) │
-└────┬─────┴─────┬─────┴──────┬─────┴─────┬────┴─────┬────┘
-     │           │            │           │          │
-     ▼           ▼            ▼           ▼          ▼
-  Job Boards  Browser     Gmail API   Email Draft  Dashboard
-  & APIs      Control     Pub/Sub     (HITL)       & Reports
+┌───────────────────────────────────────────────────────────────────┐
+│                      JobOps Orchestrator                          │
+│                 (State Machine + Task Router)                      │
+├──────────┬───────────┬────────────┬──────────┬──────────┬────────┤
+│ JobFinder│ AutoApply │GmailWatcher│ FollowUp │ Reporter │BossChat│
+│ (Search) │ (Submit)  │ (Monitor)  │ (Draft)  │(Summary) │(直聘AI) │
+└────┬─────┴─────┬─────┴──────┬─────┴─────┬────┴────┬─────┴───┬───┘
+     │           │            │           │         │         │
+     ▼           ▼            ▼           ▼         ▼         ▼
+  Job Boards  Browser     Gmail API   Email Draft Dashboard  BOSS直聘
+  & APIs      Control     Pub/Sub     (HITL)     & Reports  Chrome CDP
 ```
 
-## Agent Team (6 Agents)
+## Agent Team (7 Agents)
 
 | Agent | Responsibility | Trigger |
 |-------|---------------|---------|
@@ -30,6 +30,7 @@ The system is built as a **Workspace Skill** (`jobops`) designed for the OpenCla
 | **GmailWatcher** | Classify incoming emails into events, update application status | Gmail Pub/Sub webhook |
 | **FollowUp** | Draft follow-up/reply emails; default requires human approval (HITL) | On `NEED_ACTION_*` status |
 | **Reporter** | Generate daily/weekly reports with KPIs, risk alerts, and next actions | Cron (daily 8pm, weekly Sunday) |
+| **BossChat** | AI-powered chat on BOSS直聘: personalized greetings, auto-reply to HR, conversation tracking | Manual ("打招呼") or cron |
 
 ## Application State Machine
 
@@ -107,18 +108,21 @@ Find-work/
 │           │   ├── doctailor.md       # DocTailor agent prompt
 │           │   ├── gmailwatcher.md    # GmailWatcher agent prompt
 │           │   ├── followup.md        # FollowUp agent prompt
-│           │   └── reporter.md        # Reporter agent prompt
+│           │   ├── reporter.md        # Reporter agent prompt
+│           │   └── bosschat.md        # BossChat agent prompt (BOSS直聘)
 │           ├── db/
 │           │   └── schema.sql         # SQLite schema
 │           ├── templates/
 │           │   ├── cover_base.md      # Cover letter base template
-│           │   └── followup_templates.md  # Follow-up email templates
+│           │   ├── followup_templates.md  # Follow-up email templates
+│           │   └── boss_chat_templates.md # BOSS直聘 chat templates
 │           ├── scripts/
 │           │   ├── db_init.py         # Initialize SQLite database
 │           │   ├── state_machine.py   # Application state transitions
 │           │   ├── gmail_classifier.py # Email classification logic
 │           │   ├── report_generator.py # Report generation
-│           │   └── browser_apply.py   # Browser-based application helper
+│           │   ├── browser_apply.py   # Browser-based application helper
+│           │   └── boss_chat.py      # BOSS直聘 chat automation
 │           └── logs/                  # Runtime logs (gitignored)
 │               └── .gitkeep
 ```
@@ -170,6 +174,68 @@ openclaw webhooks gmail setup --account your@email.com
 # Start watching
 openclaw webhooks gmail run
 ```
+
+## BOSS直聘 Quick Start
+
+### Prerequisites
+1. Chrome browser installed
+2. A BOSS直聘 account (already registered)
+
+### Step 1: Start Chrome with Remote Debugging
+
+```bash
+# macOS
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222
+
+# Linux
+google-chrome --remote-debugging-port=9222
+
+# Windows
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222
+```
+
+### Step 2: Log in to BOSS直聘
+
+Navigate to `zhipin.com` in the Chrome window and log in manually.
+
+### Step 3: Configure Your Profile
+
+Edit `workspace/config/settings.yaml`:
+
+```yaml
+boss_zhipin:
+  mode: "semi_auto"            # AI fills reply box, you click send
+  search_keywords:
+    - "AI工程师"
+    - "大模型工程师"
+
+profile:
+  name_zh: "你的名字"
+  current_role_zh: "AI工程师"
+  experience_summary_zh: "3年AI/ML经验，擅长大模型应用开发"
+  key_skills_zh: ["LLM", "RAG", "Agent", "Python", "PyTorch"]
+```
+
+### Step 4: Start Chatting
+
+```
+# Batch greet matching jobs
+"帮我在BOSS上打招呼"
+
+# Reply to HR messages
+"查看BOSS未读消息"
+
+# Search for specific jobs
+"在BOSS上搜AI工程师的岗位"
+```
+
+### Chat Modes
+
+| Mode | How it Works | Risk Level |
+|------|-------------|-----------|
+| `manual` | AI generates text, you copy/paste | Zero risk |
+| `semi_auto` | AI fills chat box, you click send | Very low |
+| `full_auto` | AI sends automatically | Moderate (opt-in only) |
 
 ## Report Format
 
@@ -251,6 +317,9 @@ The system defaults to **semi-automatic** mode for safety:
 | Classify emails | Auto | Yes |
 | Draft follow-ups | Semi-auto (draft only, you send) | Domain whitelist only |
 | Generate reports | Auto | Yes |
+| BOSS打招呼 | Semi-auto (AI fills input, you click send) | Yes, opt-in |
+| BOSS回复HR | Semi-auto (AI drafts, you confirm) | Yes, opt-in |
+| BOSS分享联系方式 | Manual only (user must type) | **No** |
 
 ## License
 

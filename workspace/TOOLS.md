@@ -3,7 +3,7 @@
 ## Available Tools
 
 ### 1. Browser Control
-**Used by**: AutoApply
+**Used by**: AutoApply, BossChat
 **Capability**: Full Chromium browser automation via OpenClaw browser control.
 - Navigate to URLs
 - Fill form fields (text, dropdowns, checkboxes, radio buttons)
@@ -16,6 +16,23 @@
 - Only navigate to known job application URLs from the database
 - Never enter credentials for third-party accounts without explicit user approval
 - Rate limit: max 10 applications per hour to avoid platform rate-limiting
+
+### 1b. Chrome CDP (Remote Debugging)
+**Used by**: BossChat
+**Capability**: Connect to user's existing Chrome browser via remote debugging port.
+- Access user's logged-in BOSS直聘 session (no credential storage)
+- Navigate chat pages and job listings
+- Scrape chat messages and job details via JavaScript injection
+- Fill chat input boxes and trigger send actions
+- Monitor for unread messages and new conversations
+
+**Restrictions**:
+- User must start Chrome with `--remote-debugging-port=9222`
+- User must be logged in to BOSS直聘 before BossChat connects
+- Never store cookies, tokens, or session data
+- Rate limit: 20 greetings/hour, 60 messages/hour
+- CAPTCHA/verification → immediate HITL pause
+- Never auto-share personal contact info (phone, WeChat)
 
 ### 2. Gmail API (Pub/Sub)
 **Used by**: GmailWatcher
@@ -81,25 +98,27 @@
 - Cache results for 24 hours to avoid redundant requests
 
 ### 7. Cron Scheduling
-**Used by**: Orchestrator (triggers JobFinder, Reporter)
+**Used by**: Orchestrator (triggers JobFinder, Reporter, BossChat)
 **Capability**: Schedule recurring tasks.
 - Daily job search (configurable time)
 - Daily report at 8 PM
 - Weekly report on Sunday
 - Periodic follow-up checks (every 6 hours)
+- BOSS chat monitoring (every 2 hours, when Chrome is connected)
 
 ---
 
 ## Permission Matrix
 
-| Tool | JobFinder | DocTailor | AutoApply | GmailWatcher | FollowUp | Reporter |
-|------|-----------|-----------|-----------|--------------|----------|----------|
-| Browser Control | - | - | RW | - | - | - |
-| Gmail Read | - | - | - | R | R | - |
-| Gmail Draft | - | - | - | - | W | - |
-| SQLite DB | W (apps) | RW | RW | RW | RW | R |
-| File System | - | RW (templates) | R (resume) | - | - | W (reports) |
-| Web Search | R | - | - | - | - | - |
-| Cron | trigger | - | - | trigger | trigger | trigger |
+| Tool | JobFinder | DocTailor | AutoApply | GmailWatcher | FollowUp | Reporter | BossChat |
+|------|-----------|-----------|-----------|--------------|----------|----------|----------|
+| Browser Control | - | - | RW | - | - | - | - |
+| Chrome CDP | - | - | - | - | - | - | RW |
+| Gmail Read | - | - | - | R | R | - | - |
+| Gmail Draft | - | - | - | - | W | - | - |
+| SQLite DB | W (apps) | RW | RW | RW | RW | R | RW |
+| File System | - | RW (templates) | R (resume) | - | - | W (reports) | W (logs) |
+| Web Search | R | - | - | - | - | - | - |
+| Cron | trigger | - | - | trigger | trigger | trigger | trigger |
 
 R = Read, W = Write, RW = Read+Write, `-` = No access

@@ -24,6 +24,11 @@ class Platform(str, Enum):
     WORKDAY = "workday"
     LINKEDIN = "linkedin"
     INDEED = "indeed"
+    BOSS_ZHIPIN = "boss_zhipin"
+    LIEPIN = "liepin"
+    ZHILIAN = "zhilian"
+    JOB_51 = "51job"
+    LAGOU = "lagou"
     COMPANY_SITE = "company_site"
     OTHER = "other"
 
@@ -129,6 +134,16 @@ def detect_platform(url: str) -> Platform:
         return Platform.LINKEDIN
     elif "indeed.com" in url_lower:
         return Platform.INDEED
+    elif "zhipin.com" in url_lower or "boss" in url_lower:
+        return Platform.BOSS_ZHIPIN
+    elif "liepin.com" in url_lower:
+        return Platform.LIEPIN
+    elif "zhaopin.com" in url_lower:
+        return Platform.ZHILIAN
+    elif "51job.com" in url_lower:
+        return Platform.JOB_51
+    elif "lagou.com" in url_lower:
+        return Platform.LAGOU
     else:
         return Platform.OTHER
 
@@ -142,8 +157,9 @@ def get_form_fields(platform: Platform, profile: ApplicantProfile) -> list[FormF
     selectors = PLATFORM_SELECTORS.get(platform, {})
     fields = []
 
-    if platform in (Platform.WORKDAY, Platform.LINKEDIN):
-        # These platforms require HITL
+    if platform in (Platform.WORKDAY, Platform.LINKEDIN, Platform.BOSS_ZHIPIN,
+                     Platform.LIEPIN, Platform.ZHILIAN, Platform.JOB_51, Platform.LAGOU):
+        # These platforms require HITL or use dedicated agents (e.g., BossChat)
         return []
 
     if "first_name" in selectors:
@@ -207,6 +223,10 @@ def should_require_hitl(platform: Platform, url: str) -> tuple[bool, str]:
         return True, "Workday requires account login and multi-step wizard"
     if platform == Platform.LINKEDIN:
         return True, "LinkedIn Easy Apply has rate limits and security checks"
+    if platform == Platform.BOSS_ZHIPIN:
+        return True, "BOSS直聘 uses chat-based application — use BossChat agent"
+    if platform in (Platform.LIEPIN, Platform.ZHILIAN, Platform.JOB_51, Platform.LAGOU):
+        return True, f"{platform.value} requires manual login and platform-specific flow"
     if platform == Platform.OTHER:
         return True, "Unknown platform — manual review recommended"
     return False, ""
@@ -301,6 +321,8 @@ if __name__ == "__main__":
         "https://jobs.lever.co/company/abc-def",
         "https://company.wd5.myworkdayjobs.com/en-US/careers",
         "https://www.linkedin.com/jobs/view/12345",
+        "https://www.zhipin.com/job_detail/abc123.html",
+        "https://www.liepin.com/job/abc123.shtml",
         "https://company.com/careers/apply",
     ]
 

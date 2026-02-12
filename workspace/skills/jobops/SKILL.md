@@ -15,6 +15,9 @@ This skill activates when the user requests any of the following:
 - "Follow up" / "Draft a reply"
 - "Give me a report" / "What's my pipeline status"
 - "Tailor my resume for [job]"
+- "打招呼" / "Greet jobs on BOSS" / "批量打招呼"
+- "回复HR" / "Reply to BOSS chats" / "Check BOSS messages"
+- "搜索BOSS" / "Search BOSS直聘" / "Find jobs on BOSS"
 
 ## Orchestration Logic
 
@@ -57,6 +60,24 @@ on cron_followup_check (every 6 hours):
         AND last_activity < now() - interval '7 days'
     for each overdue:
         route → FollowUp (proactive follow-up)
+
+on "打招呼" or "greet on boss" or batch_greet:
+    route → BossChat
+    BossChat scrapes job list → generates greeting → sends/presents to user
+    Creates boss_jobs records with chat_status = GREETING_SENT
+
+on "回复HR" or "check boss messages" or boss_chat_event:
+    route → BossChat
+    BossChat monitors chat list → classifies HR messages → generates replies
+    Updates chat_status as conversation progresses
+
+on "搜索BOSS" or "search boss":
+    route → BossChat
+    BossChat navigates search page → scrapes results → saves matching jobs
+
+on cron_boss_chat_check (every 2 hours):
+    route → BossChat
+    Check for unread messages, update HR_NO_REPLY status
 ```
 
 ## Database
@@ -97,4 +118,7 @@ Global settings are in `../../config/settings.yaml`:
 | `scripts/gmail_classifier.py` | Email classification |
 | `scripts/report_generator.py` | Report generation |
 | `scripts/browser_apply.py` | Browser automation helper |
+| `scripts/boss_chat.py` | BOSS直聘 chat automation |
+| `prompts/bosschat.md` | BossChat agent instructions |
+| `templates/boss_chat_templates.md` | BOSS chat reply templates |
 | `logs/` | Runtime logs (gitignored) |

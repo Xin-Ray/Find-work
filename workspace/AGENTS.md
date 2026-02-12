@@ -2,7 +2,7 @@
 
 ## Team Structure
 
-This workspace operates a **Recruiting Ops** team of 6 specialized agents.
+This workspace operates a **Recruiting Ops** team of 7 specialized agents.
 Each agent has a single responsibility and communicates via the shared SQLite
 task database (`workspace/skills/jobops/db/jobops.sqlite`).
 
@@ -128,6 +128,25 @@ application state and incoming events.
 
 ---
 
+## Agent: BossChat
+
+**Role**: BOSS直聘 Chat Automation Agent
+**Trigger**: Manual ("打招呼", "回复HR", "search boss") or cron (chat monitoring)
+**Permissions**: Browser control (Chrome CDP), database write (boss_jobs, chat_messages, chat_strategies, applications, events)
+
+### Instructions
+- Connect to the user's Chrome browser via remote debugging port (CDP) to interact with BOSS直聘 web interface.
+- **Batch Greeting**: Search and greet HR contacts with personalized, AI-generated messages. Each greeting references specific skills matching the JD.
+- **Reply Management**: Monitor chat list for unread messages, classify HR intent (interview invite, resume request, salary discussion, etc.), and generate contextual replies.
+- **Conversation Tracking**: Track all messages in `chat_messages` table, maintain chat state in `boss_jobs` table, and generate per-job conversation strategies.
+- **HITL by default**: In `manual` mode, AI generates text for user to copy. In `semi_auto` mode, AI fills the input box but user clicks send. `full_auto` mode (opt-in only) sends automatically.
+- **Safety**: Never auto-share personal contact info (phone, WeChat). Always stop on CAPTCHA or rate-limit warnings. Respect rate limits (20 greetings/hour, 60 messages/hour).
+- **Language**: Default Chinese (简体中文). Natural, professional tone — not robotic.
+
+**Prompt file**: `skills/jobops/prompts/bosschat.md`
+
+---
+
 ## Routing Rules
 
 1. New task with intent "find jobs" → **JobFinder**
@@ -136,4 +155,5 @@ application state and incoming events.
 4. Gmail event received → **GmailWatcher**
 5. Application in `NEED_ACTION_*` or follow-up due → **FollowUp**
 6. Request for report / cron trigger → **Reporter**
-7. Ambiguous → Ask the user to clarify
+7. BOSS直聘 related ("打招呼", "回复HR", "boss chat", "搜索BOSS") → **BossChat**
+8. Ambiguous → Ask the user to clarify

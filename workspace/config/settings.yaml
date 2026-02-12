@@ -80,6 +80,72 @@ followup:
   second_followup_days: 14
   mark_cold_days: 21
 
+# =============================================================================
+# BOSS直聘 Configuration
+# =============================================================================
+boss_zhipin:
+  # Chrome remote debugging port (start Chrome with --remote-debugging-port=9222)
+  chrome_debug_port: 9222
+
+  # Chat mode: manual | semi_auto | full_auto
+  # manual:    AI generates replies, you copy/paste (safest)
+  # semi_auto: AI fills the reply box, you click send (recommended)
+  # full_auto: AI sends automatically (risky, use with caution)
+  mode: "semi_auto"
+
+  # Search keywords (Chinese keywords work better on BOSS)
+  search_keywords:
+    - "AI工程师"
+    - "机器学习工程师"
+    - "大模型工程师"
+    - "LLM工程师"
+    - "算法工程师"
+
+  # City codes (101010100=北京, 101020100=上海, 101280100=广州, 101280600=深圳)
+  city_codes:
+    - "101010100"   # 北京
+    - "101020100"   # 上海
+    - "101280600"   # 深圳
+    - "100010000"   # 全国
+
+  # Salary range filter (K/月)
+  salary_range:
+    min: 25
+    max: 60
+
+  experience: "3-5年"
+  education: "本科"
+
+  # Rate limits (stay well under BOSS platform limits)
+  rate_limits:
+    max_greetings_per_hour: 20
+    max_messages_per_hour: 60
+    min_delay_seconds: 5
+    greeting_daily_limit: 100
+
+  # Greeting customization
+  greeting:
+    max_length: 100              # BOSS enforces ~100 char limit on greetings
+    tone: "professional"         # professional, casual, enthusiastic
+    language: "zh"               # zh, en, auto (match JD language)
+
+  # Follow-up timing
+  followup:
+    mark_no_reply_hours: 48
+    auto_followup_enabled: false # Don't auto-follow-up on BOSS (can get blocked)
+
+  # Filters
+  filters:
+    exclude_companies: []
+    exclude_titles:
+      - "实习"
+      - "Intern"
+    skip_inactive_hr_days: 7
+
+# =============================================================================
+# Applicant Profile
+# =============================================================================
+
 # Applicant profile (fill in your details)
 profile:
   first_name: ""
@@ -93,3 +159,11 @@ profile:
   visa_status: ""
   years_experience: 0
   resume_path: "workspace/skills/jobops/templates/resume_base.pdf"
+
+  # Chinese profile (for BOSS直聘)
+  name_zh: ""                    # 中文名
+  current_role_zh: ""            # 当前职位
+  experience_summary_zh: ""      # 经验摘要 (1-2句话)
+  key_skills_zh: []              # 核心技能 (中文)
+  wechat_id: ""                  # 微信号 (仅在用户确认后才会分享)
+  notice_period: ""              # 离职交接周期 (如 "2周")
